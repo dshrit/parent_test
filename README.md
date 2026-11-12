@@ -1,4 +1,3 @@
-
 # Robot Maze Challenge
 
 Program a robot to **pick up the dot** and then **reach the exit**.
@@ -11,15 +10,17 @@ Run your script with the **Run** button in your IDE, or from a terminal:
 
     python run.py solution.py
 
-You will see the final maze, a PASS/FAIL result, and the reason.
+When it finishes, a web page opens in your browser showing PASS or FAIL, the
+reason, and an animated replay of the robot's run. Click any command in the
+list to jump to that point. (If the page does not open by itself, open the
+file named in the terminal, under the `results` folder.)
 
 ## The map
     #  wall        .  open floor
-    S  start       D  dot (shown as o in the printout)
+    S  start       D  dot (shown as a yellow circle)
     E  exit
-    ^ > v <  robot, showing the direction it faces
 
-The map is fixed and printed after every run. Row and column numbers in error
+The map is fixed and shown on the result page. Row and column numbers in error
 messages start at 0 in the top-left corner.
 
 ## Commands

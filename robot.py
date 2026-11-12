@@ -6,8 +6,10 @@ Robot maze API.  Testers import from this module:
 Admin settings (maze layout, command budget) live at the top of this file.
 """
 import atexit
-import json
+import os
+import sys
 import time
+import webbrowser
 
 # ---------------------------------------------------------------- settings --
 # '#' wall, '.' open floor, 'S' start, 'D' dot, 'E' exit
@@ -116,43 +118,62 @@ def pick_up():
 
 
 # ---------------------------------------------------------------- grading ---
+def note_crash(msg):
+    """Called when the tester's script fails for a non-robot reason (typo etc.)."""
+    _S["crash"] = msg
+
+
 def result():
     on_exit = _S["pos"] == _find("E")
     if _S["error"]:
         reason = _S["error"]
+    elif _S.get("crash"):
+        reason = "Your script crashed before finishing: " + _S["crash"]
     elif not _S["holding"]:
         reason = "The robot never picked up the dot."
     elif not on_exit:
         reason = f"The robot ended at (row {_S['pos'][0]}, col {_S['pos'][1]}), not on the exit."
     else:
         reason = "Dot collected and robot is on the exit."
-    return {"passed": bool(_S["holding"] and on_exit and not _S["error"]),
-            "reason": reason, "commands_used": min(len(_S["log"]), MAX_COMMANDS),
+    passed = bool(_S["holding"] and on_exit and not _S["error"] and not _S.get("crash"))
+    return {"passed": passed, "reason": reason,
+            "commands_used": min(len(_S["log"]), MAX_COMMANDS),
             "holding_dot": _S["holding"], "final_pos": list(_S["pos"]),
             "final_heading": _S["heading"], "log": _S["log"]}
 
 
-def render():
-    grid = [list(row) for row in MAZE]
-    if not _S["holding"]:
-        r, c = _S["dot"]; grid[r][c] = "o"
-    r, c = _S["pos"]
-    grid[r][c] = {"N": "^", "E": ">", "S": "v", "W": "<"}[_S["heading"]]
-    return "\n".join("".join(row) for row in grid)
-
-
-def report():
+def report(name=None, open_browser=True):
+    """Write the HTML result page (and a JSON log) and open it in the browser."""
+    import report_page
     res = result()
-    print("\n" + render())
-    print(f"\n{'PASS' if res['passed'] else 'FAIL'}: {res['reason']}")
-    print(f"Commands used: {res['commands_used']} / {MAX_COMMANDS}")
+    name = name or os.path.splitext(os.path.basename(sys.argv[0] or ""))[0] or "run"
+    settings = {"maze": MAZE, "start": list(_find("S")), "dot": list(_find("D")),
+                "start_heading": START_HEADING, "max_commands": MAX_COMMANDS}
+    out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
+    path = report_page.write(res, name, settings, out_dir)
+    print("Result page:", path)
+    if open_browser and not os.environ.get("MAZE_NO_OPEN"):
+        webbrowser.open("file://" + path.replace(os.sep, "/") if os.name == "nt"
+                        else "file://" + path)
     return res
 
 
+# Direct runs (IDE Run button on solution.py): hide robot tracebacks, show the page.
+_orig_hook = sys.excepthook
+
+
+def _hook(etype, value, tb):
+    if issubclass(etype, RobotError):
+        return
+    note_crash(f"{etype.__name__}: {value}")
+    _orig_hook(etype, value, tb)
+
+
 def _auto_report():
-    if not MANAGED and _S["log"] is not None:
+    if not MANAGED:
         report()
 
 
+sys.excepthook = _hook
 reset()
 atexit.register(_auto_report)
