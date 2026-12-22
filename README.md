@@ -16,12 +16,33 @@ list to jump to that point. (If the page does not open by itself, open the
 file named in the terminal, under the `results` folder.)
 
 ## The map
+This is the maze you are solving. It never changes.
+
+```
+  (column numbers across the top, row numbers down the side)
+                         1
+     0 1 2 3 4 5 6 7 8 9 0
+   0 # # # # # # # # # # #
+   1 # S . . # . . . . . #
+   2 # . # . # . # # # . #
+   3 # . # . . . # D . . #
+   4 # . # # # # # . # # #
+   5 # . . . . . # . . . #
+   6 # # # # # . # . # . #
+   7 # . . . . . # . # . #
+   8 # . # # # # # . # . #
+   9 # . . . . . . . # E #
+  10 # # # # # # # # # # #
+```
+
     #  wall        .  open floor
-    S  start       D  dot (shown as a yellow circle)
+    S  start (the robot begins here, facing north / up the page)
+    D  dot (yellow circle on the result page)
     E  exit
 
-The map is fixed and shown on the result page. Row and column numbers in error
-messages start at 0 in the top-left corner.
+Each character is one cell, and `move(1)` travels exactly one cell. Row and column
+numbers (starting at 0 in the top-left) are used in error messages, for example
+"Robot is at (row 1, col 1)". The same map is shown on the result page after every run.
 
 ## Commands
 
